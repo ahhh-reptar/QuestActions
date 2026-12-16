@@ -381,7 +381,6 @@ internal sealed class MainWindow : Window, IDisposable
                 ref var trackedQuest = ref trackedQuests[questIndex];
 
                 var questId = (uint)trackedQuest.QuestId;
-                var assignmentType = trackedQuest.LeveAssignmentType;
                 var leveTitle = trackedQuest.Name.ToString();
 
                 if (questId == 0 || !IsQuestAllowedByZone(questId))
