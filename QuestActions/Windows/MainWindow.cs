@@ -384,8 +384,7 @@ internal sealed class MainWindow : Window, IDisposable
                 var assignmentType = trackedQuest.LeveAssignmentType;
                 var leveTitle = trackedQuest.Name.ToString();
 
-                if (questId == 0 || assignmentType is not (1 or 13 or 14 or 15) ||
-                    !IsQuestAllowedByZone(questId))
+                if (questId == 0 || !IsQuestAllowedByZone(questId))
                     continue;
 
                 if (string.IsNullOrWhiteSpace(leveTitle))
@@ -408,34 +407,35 @@ internal sealed class MainWindow : Window, IDisposable
                     continue;
                 }
 
-                var objectiveRef = battleLeve.Objectives[0];
-                if (objectiveRef.RowId == 0 ||
-                    !objectiveRef.TryGetValue(out var leveString))
-                    continue;
-
-                var objectiveText = leveString.Objective.ToString();
-                if (string.IsNullOrWhiteSpace(objectiveText))
-                    continue;
-
-                foreach (Match match in SlashCommandRegex.Matches(objectiveText))
+                foreach (var objectiveRef in battleLeve.Objectives)
                 {
-                    var command = match.Groups[1].Value;
-                    var emote = ResolveEmoteByCommand(command);
-                    if (emote == null)
+                    if (objectiveRef.RowId == 0 ||
+                        !objectiveRef.TryGetValue(out var leveString))
                         continue;
 
-                    if (!questEmoteButtons.Any(x =>
-                        x.QuestTitle == leveTitle &&
-                        string.Equals(x.Command, emote.Command, StringComparison.OrdinalIgnoreCase)))
-                    {
-                        questEmoteButtons.Add(new QuestEmoteEntry(
-                            emote.EmoteId,
-                            emote.IconId,
-                            emote.Command,
-                            emote.Name,
-                            leveTitle,
-                            questId));
+                    var objectiveText = leveString.Objective.ToString();
+                    if (string.IsNullOrWhiteSpace(objectiveText))
+                        continue;
 
+                    foreach (Match match in SlashCommandRegex.Matches(objectiveText))
+                    {
+                        var command = match.Groups[1].Value;
+                        var emote = ResolveEmoteByCommand(command);
+                        if (emote == null)
+                            continue;
+
+                        if (!questEmoteButtons.Any(x =>
+                            x.QuestId == questId &&
+                            string.Equals(x.Command, emote.Command, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            questEmoteButtons.Add(new QuestEmoteEntry(
+                                emote.EmoteId,
+                                emote.IconId,
+                                emote.Command,
+                                emote.Name,
+                                leveTitle,
+                                questId));
+                        }
                     }
                 }
             }
@@ -591,6 +591,7 @@ internal sealed class MainWindow : Window, IDisposable
                 loadedAliases[alias] = target;
             }
 
+            loadedAliases.TryAdd("pet", "stroke");
             emoteAliases = loadedAliases;
         }
         catch (Exception ex)
